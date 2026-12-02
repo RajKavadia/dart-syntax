@@ -1,0 +1,66 @@
+{
+  "generated": "2026-12-02T19:00:06.074Z",
+  "iterations": 300,
+  "summary": {
+    "parseDartUs": 90.47413333333334,
+    "parseStringUs": 729.4799999999999,
+    "speedup": 8.062857008117236
+  },
+  "results": [
+    {
+      "file": "corpus/benchmark.dart",
+      "bytes": 2899,
+      "lines": 165,
+      "ok": true,
+      "diagnostics": 0,
+      "parseDartUs": 360.7223333333333,
+      "parseStringUs": 1175,
+      "parseStringError": null,
+      "speedup": 3.257353070274736
+    },
+    {
+      "file": "corpus/broken.dart",
+      "bytes": 51,
+      "lines": 6,
+      "ok": false,
+      "diagnostics": 1,
+      "parseDartUs": 6.973999999999999,
+      "parseStringUs": 669.1,
+      "parseStringError": null,
+      "speedup": 95.9420705477488
+    },
+    {
+      "file": "corpus/decls.dart",
+      "bytes": 422,
+      "lines": 32,
+      "ok": true,
+      "diagnostics": 0,
+      "parseDartUs": 42.51433333333333,
+      "parseStringUs": 731.9,
+      "parseStringError": null,
+      "speedup": 17.215370502497198
+    },
+    {
+      "file": "corpus/directives.dart",
+      "bytes": 154,
+      "lines": 7,
+      "ok": true,
+      "diagnostics": 0,
+      "parseDartUs": 8.838999999999999,
+      "parseStringUs": 469.2,
+      "parseStringError": null,
+      "speedup": 53.0829279330241
+    },
+    {
+      "file": "corpus/expr.dart",
+      "bytes": 294,
+      "lines": 17,
+      "ok": true,
+      "diagnostics": 0,
+      "parseDartUs": 33.321,
+      "parseStringUs": 602.2,
+      "parseStringError": null,
+      "speedup": 18.072686894150838
+    }
+  ]
+}

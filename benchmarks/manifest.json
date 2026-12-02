@@ -1,0 +1,120 @@
+{
+  "sources": {
+    "dart-lang/samples": {
+      "url": "https://github.com/dart-lang/samples",
+      "clone": "git clone --depth 1 https://github.com/dart-lang/samples.git benchmarks/sources/dart-lang-samples"
+    },
+    "dart-lang/sdk": {
+      "url": "https://github.com/dart-lang/sdk",
+      "note": "Uses sibling checkout at ../../sdk when present"
+    }
+  },
+  "gitFiles": [
+    {
+      "file": "git-small-native_main.dart",
+      "tier": "small",
+      "repo": "dart-lang/samples",
+      "syntax": "main",
+      "parseDart": true
+    },
+    {
+      "file": "git-small-ffi_hello.dart",
+      "tier": "small",
+      "repo": "dart-lang/samples",
+      "syntax": "ffi",
+      "parseDart": true
+    },
+    {
+      "file": "git-small-plain_enum.dart",
+      "tier": "small",
+      "repo": "dart-lang/samples",
+      "syntax": "enhanced-enums",
+      "parseDart": true
+    },
+    {
+      "file": "git-medium-extension_fluid_api.dart",
+      "tier": "medium",
+      "repo": "dart-lang/samples",
+      "syntax": "extensions",
+      "parseDart": true
+    },
+    {
+      "file": "git-large-synthetic_repeat.dart",
+      "tier": "large",
+      "repo": "local",
+      "syntax": "synthetic",
+      "parseDart": true
+    },
+    {
+      "file": "git-medium-enhanced_enums.dart",
+      "tier": "medium",
+      "repo": "dart-lang/samples",
+      "syntax": "enhanced-enums",
+      "parseDart": false,
+      "parseDartNote": "enum mixins / implements"
+    },
+    {
+      "file": "git-medium-super_initializers.dart",
+      "tier": "medium",
+      "repo": "dart-lang/samples",
+      "syntax": "super-parameters",
+      "parseDart": false,
+      "parseDartNote": "super parameters subset"
+    },
+    {
+      "file": "git-medium-ffi_structs.dart",
+      "tier": "medium",
+      "repo": "dart-lang/samples",
+      "syntax": "ffi",
+      "parseDart": false,
+      "parseDartNote": "native types subset"
+    },
+    {
+      "file": "git-large-constraint_solver.dart",
+      "tier": "large",
+      "repo": "dart-lang/samples",
+      "syntax": "generics-for-loops",
+      "parseDart": false,
+      "parseDartNote": "for / for-in"
+    },
+    {
+      "file": "git-large-deploy_server.dart",
+      "tier": "large",
+      "repo": "dart-lang/samples",
+      "syntax": "async-for-loops",
+      "parseDart": false,
+      "parseDartNote": "for-loops"
+    },
+    {
+      "file": "sdk-large-patterns_const.dart",
+      "tier": "large",
+      "repo": "dart-lang/sdk",
+      "syntax": "patterns",
+      "parseDart": false,
+      "parseDartNote": "patterns"
+    },
+    {
+      "file": "sdk-medium-patterns_relational.dart",
+      "tier": "medium",
+      "repo": "dart-lang/sdk",
+      "syntax": "patterns",
+      "parseDart": false,
+      "parseDartNote": "patterns"
+    }
+  ],
+  "projects": [
+    {
+      "id": "command_line_demo",
+      "path": "benchmarks/projects/command_line_demo",
+      "repo": "dart-lang/samples",
+      "origin": "command_line",
+      "parseDartSkip": [
+        "lib/github_activity.dart",
+        "bin/github_activity.dart",
+        "lib/src/options.dart",
+        "lib/src/options.g.dart",
+        "test/github_stats_test.dart"
+      ]
+    }
+  ]
+}

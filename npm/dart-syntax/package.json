@@ -1,0 +1,30 @@
+{
+  "name": "dart-syntax",
+  "version": "0.1.0",
+  "description": "Parse Dart source into a syntax AST.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "scripts": {
+    "build": "napi build --release --platform --js false .",
+    "test": "node --test test/parse.test.js test/spans.test.js",
+    "bench": "node bench.mjs",
+    "bench:file": "node ../scripts/generate-benchmark.mjs",
+    "bench:report": "node ../scripts/generate-benchmark.mjs"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "*.node"
+  ],
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4"
+  },
+  "license": "BSD-3-Clause"
+}

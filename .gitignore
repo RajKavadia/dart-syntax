@@ -1,0 +1,11 @@
+/benchmarks/sources
+/scripts/.dart_tool
+/scripts/pubspec.lock
+/oracle/.dart_tool
+/oracle/pubspec.lock
+/target
+**/target
+node_modules
+*.node
+.dart_tool
+pubspec.lock

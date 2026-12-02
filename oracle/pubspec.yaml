@@ -1,0 +1,13 @@
+name: dart_syntax_oracle
+publish_to: none
+description: Dumps parseString spans for the dart-syntax corpus.
+environment:
+  sdk: ^3.13.0
+dependencies:
+  analyzer:
+    path: ../../sdk/pkg/analyzer
+dependency_overrides:
+  _fe_analyzer_shared:
+    path: ../../sdk/pkg/_fe_analyzer_shared
+  meta:
+    path: ../../sdk/pkg/meta

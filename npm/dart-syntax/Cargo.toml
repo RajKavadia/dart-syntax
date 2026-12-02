@@ -1,0 +1,17 @@
+[package]
+name = "dart-syntax"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "napi binding for the Dart syntax parser."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "2", default-features = false, features = ["napi4"] }
+napi-derive = "2"
+syntax = { path = "../../crates/syntax" }
+
+[build-dependencies]
+napi-build = "2"
