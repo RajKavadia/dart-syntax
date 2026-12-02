@@ -1,5 +1,9 @@
 # dart-syntax
 
+<p align="center">
+  <img src="docs/dart-syntax-hero.jpg" alt="dart-syntax — fast Rust Dart syntax parser for Node" width="720" />
+</p>
+
 Fast Dart **syntax-only** parsing for Node, backed by Rust ([napi-rs](https://napi.rs/)). One function returns a JSON AST and parse diagnostics. Span layout is checked against the Dart SDK's `parseString` on a fixed corpus.
 
 This is **not** a semantic analyzer: no types, elements, resolution, or lints.
