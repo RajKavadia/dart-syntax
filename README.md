@@ -15,7 +15,7 @@ const { ok, tree, diagnostics } = parseDart(source);
 | | **dart-syntax (`parseDart`)** | **SDK `parseString`** | **Full analyzer** |
 |--|--|--|--|
 | Purpose | JSON syntax tree for tools/agents | Official parse + `CompilationUnit` | Types, elements, diagnostics, lints |
-| Speed (corpus mean) | ~90 µs/file (+ JSON) | ~730 µs/file | Much slower (resolution) |
+| Speed (paired benchmark) | ~238 µs/file (+ JSON) | ~1 934 µs/file (`parseString`) | Much slower (resolution) |
 | Language coverage | Minimal subset | Current Dart grammar | Current Dart + semantics |
 | Safe on arbitrary pub code | **No** — see blockers | Yes | Yes |
 | Node without Dart VM | Yes (native addon) | No (needs `dart` + analyzer) | No |
@@ -101,32 +101,64 @@ Node kind names aim to mirror analyzer `*Impl` names without the `Impl` suffix (
 
 The SDK **analyzer** accepts all of the above; this package does not.
 
-### 5. Performance analysis
+### 5. Dart analyzer vs Rust parser (benchmark)
 
-Measurements from `corpus/benchmark.report.json` (300 iterations per file, Windows, debug/native release mix; re-run locally for your machine):
+Head-to-head: SDK **`parseString`** (syntax only, `package:analyzer`) vs **`parseDart`** (Rust + JSON). Full semantic analysis is **not** included on either column—only parse time.
 
-| File | Bytes | parseDart µs/parse | parseString µs/parse | Speedup |
-|------|------:|-------------------:|---------------------:|--------:|
-| `corpus/directives.dart` | 154 | 8.8 | 469.2 | 53× |
-| `corpus/broken.dart` | 51 | 7.0 | 669.1 | 96× |
-| `corpus/expr.dart` | 294 | 33.3 | 602.2 | 18× |
-| `corpus/decls.dart` | 422 | 42.5 | 731.9 | 17× |
-| `corpus/benchmark.dart` | 2 899 | 360.7 | 1 175.0 | 3.3× |
-| **Mean (corpus)** | — | **~90** | **~730** | **~8×** |
+Source: [`corpus/dart-vs-rust.benchmark.md`](corpus/dart-vs-rust.benchmark.md) (generated 2026-12-02, **80 iterations** per file, Windows). Re-run: `node scripts/benchmark-dart-vs-rust.mjs 150`
+
+#### Summary (10 files where both engines ran)
+
+| Metric | Dart analyzer (`parseString`) | Rust parser (`parseDart` + JSON) | Speedup (Dart / Rust) |
+|--------|------------------------------:|---------------------------------:|----------------------:|
+| Mean µs/parse | **1933.5** | **238.0** | **8.1×** |
+
+#### Corpus
+
+| File | Bytes | Dart µs | Rust µs | Speedup |
+|------|------:|--------:|--------:|--------:|
+| `corpus/directives.dart` | 154 | 1038.6 | 9.1 | 114.7× |
+| `corpus/broken.dart` | 51 | 1401.5 | 5.7 | 247.1× |
+| `corpus/expr.dart` | 294 | 1371.2 | 27.4 | 50.0× |
+| `corpus/decls.dart` | 422 | 1720.7 | 35.7 | 48.2× |
+| `corpus/benchmark.dart` | 2899 | 3017.1 | 366.8 | 8.2× |
+
+#### Git fixtures (paired rows)
+
+| File | Tier | Dart µs | Rust µs | Speedup |
+|------|------|--------:|--------:|--------:|
+| `git-small-native_main.dart` | small | 983.1 | 5.2 | 187.9× |
+| `git-small-ffi_hello.dart` | small | 1737.9 | 57.2 | 30.4× |
+| `git-small-plain_enum.dart` | small | 944.0 | 5.5 | 171.6× |
+| `git-medium-extension_fluid_api.dart` | medium | 2130.8 | 46.7 | 45.6× |
+| `git-large-synthetic_repeat.dart` | large | 4990.6 | 1821.1 | 2.7× |
+
+#### Analyzer-only (Rust skipped — unsupported syntax)
+
+| File | Bytes | Dart µs only |
+|------|------:|-------------:|
+| `git-medium-enhanced_enums.dart` | 2145 | 2405.2 |
+| `git-large-constraint_solver.dart` | 4160 | 3127.4 |
+| `sdk-large-patterns_const.dart` | 16394 | 5463.6 |
+| … | | See full table in `corpus/dart-vs-rust.benchmark.md` |
+
+#### Demo project: `command_line_demo`
+
+| | Dart (7 `.dart` files) | Rust (2 files: `formatter`, `util`) |
+|--|--:|--:|
+| µs per project pass | 16720.6 | 246.6 |
+| µs per file (mean) | 2388.7 | 123.3 |
+| Speedup (Dart / Rust) | — | **67.8×** |
 
 **How to read these numbers:**
 
-- **Small files:** `parseString` pays a large fixed cost (feature set, scanner setup, AST allocation). Rust+JSON wins by an order of magnitude.
-- **Larger synthetic file (`benchmark.dart`):** Both sides scale with size; speedup narrows because JSON serialization and tree size dominate.
-- **Speedup ≫50× on tiny files** is partly “fast Rust” and partly “analyzer baseline on a micro-snippet” — not a claim that every real project file is 50× faster.
+- **Small files:** `parseString` has higher fixed overhead; Rust+JSON often wins by **30–200×** on tiny sources (not typical for whole apps).
+- **~12 KB synthetic (`git-large-synthetic_repeat.dart`):** Speedup drops to **~2.7×** as tree build + JSON dominate.
+- **Mean ~8×** on paired files blends corpus + git safe samples.
+- **Demo ~68×** compares a **full** Dart tree parse vs Rust on **two** safe files only—useful for agents that only need syntax on a subset, not apples-to-apples full-project parity.
+- Dart numbers vary with machine load; treat as reproducible trends, not absolute truth.
 
-**Git / demo benchmarks** (see `benchmarks/manifest.json`):
-
-- **Tier small/medium** samples from [dart-lang/samples](https://github.com/dart-lang/samples): safe files include `native_main`, `ffi_hello`, `plain_enum`, `extension_fluid_api`, synthetic ~12 KB repeat.
-- **Tier large / patterns / loops:** timed with **`parseString` only**; `parseDart` is disabled to avoid hang/OOM.
-- **Demo project** [`command_line`](https://github.com/dart-lang/samples/tree/main/command_line): only `formatter.dart` and `util.dart` are safe for Rust project parsing; other units are analyzer-only in benchmarks.
-
-Regenerate: `node scripts/generate-benchmark.mjs 200`
+Older corpus-only timings (300 iter) remain in `corpus/benchmark.report.json`.
 
 ### 6. Memory and blockers (root cause)
 
@@ -200,7 +232,7 @@ If oracle and Rust disagree on a corpus file, **analyzer wins** unless the file 
 
 ## Advantages
 
-- **Speed on the supported subset** — Corpus mean ~8× faster than `parseString`; best on small syntactic units (see §5).
+- **Speed on the supported subset** — Paired benchmark mean **~8.1×** faster than `parseString` (§5); up to **~200×** on tiny files.
 - **Simple npm surface** — Single export: `{ ok, tree, diagnostics }`.
 - **Agent-friendly** — Diagnostics + optional `Placeholder` for partial trees.
 - **Oracle-tested spans** — Rust tests + Node tests against the analyzer on the corpus.
@@ -245,6 +277,15 @@ npm test
 ```
 
 ## Benchmarks
+
+**Dart analyzer vs Rust parser** (side-by-side `parseString` vs `parseDart`):
+
+```bash
+node scripts/benchmark-dart-vs-rust.mjs 150
+# → corpus/dart-vs-rust.benchmark.md + .json
+```
+
+Full multi-source report:
 
 ```bash
 node scripts/sync-benchmark-samples.mjs
